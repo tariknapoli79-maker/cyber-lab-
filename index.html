@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111d">
+<title>CyberLab Academy v11</title>
+<style>
+:root{--bg:#07111d;--panel:#101e2e;--panel2:#192c40;--green:#20e3a2;--text:#edf5ff;--muted:#9aafc3;--border:#294057}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif;line-height:1.8}
+header{background:#0c1928;padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:bold;color:var(--green)}
+main{max-width:1050px;margin:auto;padding:18px}
+.hero{padding:23px;border-radius:15px;background:linear-gradient(130deg,#103c3a,#14233d);border:1px solid #28665a;margin-bottom:18px}
+.hero h1{margin:5px 0;font-size:25px}
+.hero p,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card,.box,.lesson{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px}
+.card{cursor:pointer}
+.card:hover,.lesson:hover{border-color:var(--green)}
+.card h3{color:var(--green);margin:4px 0}
+button{background:var(--green);color:#061a13;border:0;border-radius:8px;padding:10px 15px;font-weight:bold;cursor:pointer}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.stat strong{display:block;color:var(--green);font-size:23px}
+.stat small{color:var(--muted)}
+.progress{height:9px;background:#293c50;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--green);width:0}
+.section-title{font-size:21px;margin:23px 0 12px}
+.lesson-list{display:grid;gap:9px}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.lesson small{color:var(--muted)}
+.tag{display:inline-block;background:#153b36;color:var(--green);border-radius:20px;padding:3px 10px;font-size:12px}
+.content{padding:20px;margin-top:14px}
+.content h2{color:var(--green)}
+pre{background:#030a11;color:#73e9bb;padding:14px;border-radius:9px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap}
+.option{display:block;width:100%;text-align:right;background:var(--panel2);color:var(--text);border:1px solid var(--border);margin:8px 0;padding:11px;border-radius:8px}
+.option:disabled{opacity:1}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:500px){.stats{grid-template-columns:1fr}.hero h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CYBERLAB ACADEMY</div>
+ <button onclick="home()">الرئيسية</button>
+</header>
+<main>
+<section id="homePage">
+ <div class="hero">
+  <span class="tag">VERSION 11.0</span>
+  <h1>مختبر الأمن السيبراني التعليمي</h1>
+  <p>تعلم Linux وPython والشبكات والأمن السيبراني من البداية إلى المستوى المتقدم.</p>
+ </div>
+ <div class="stats">
+  <div class="stat"><strong id="total">660</strong><small>إجمالي الدروس</small></div>
+  <div class="stat"><strong id="done">0</strong><small>الدروس المكتملة</small></div>
+  <div class="stat"><strong id="percent">0%</strong><small>نسبة التقدم</small></div>
+ </div>
+ <div class="box">تقدمك العام<div class="progress"><div id="bar"></div></div></div>
+ <h2 class="section-title">الأقسام التعليمية</h2>
+ <div class="grid" id="sections"></div>
+</section>
+
+<section id="coursePage" class="hidden">
+ <button class="secondary" onclick="home()">← الرئيسية</button>
+ <div class="hero">
+  <span class="tag" id="courseTag"></span>
+  <h1 id="courseName"></h1>
+  <p id="courseDesc"></p>
+ </div>
+ <div class="box">تقدم القسم<div class="progress"><div id="courseBar"></div></div><span id="courseProgress"></span></div>
+ <h2 class="section-title">قائمة الدروس</h2>
+ <div id="lessons" class="lesson-list"></div>
+</section>
+
+<section id="lessonPage" class="hidden">
+ <button class="secondary" onclick="backCourse()">← الدروس</button>
+ <div class="box content">
+  <span class="tag" id="lessonTag"></span>
+  <h2 id="lessonName"></h2>
+  <p id="lessonDesc"></p>
+  <h3>الشرح التعليمي</h3>
+  <p id="explanation"></p>
+  <h3>مثال عملي</h3>
+  <pre id="example"></pre>
+  <h3>اختبر فهمك</h3>
+  <p id="question"></p>
+  <div id="answers"></div>
+  <p id="feedback"></p>
+  <button id="finish" onclick="finishLesson()" disabled>إكمال الدرس ✓</button>
+ </div>
+</section>
+</main>
+<footer>CyberLab Academy v11.0 — تعلم بطريقة آمنة وقانونية</footer>
+
+<script>
+const names=[
+ ["Linux","تعلم نظام Linux وإدارة الملفات والطرفية."],
+ ["Python","تعلم البرمجة وبناء البرامج."],
+ ["Network Security","تعلم الشبكات ومبادئ حمايتها."],
+ ["Cybersecurity","تعلم حماية الأجهزة والبيانات."],
+ ["Termux","تعلم استعمال Termux على Android."],
+ ["Ethical Hacking","تعلم الاختبار الأمني داخل مختبر مصرح به."]
+];
+
+const topics=[
+ ["مقدمة Linux","أوامر الطرفية","إدارة الملفات","المجلدات","المستخدمون","الصلاحيات","الحزم","العمليات","الخدمات","السجلات","النسخ الاحتياطي"],
+ ["مقدمة Python","المتغيرات","أنواع البيانات","النصوص","الأرقام","الشروط","الحلقات","القوائم","القواميس","الدوال","الملفات"],
+ ["مقدمة الشبكات","LAN وWAN","عناوين IP","IPv4 وIPv6","DNS","DHCP","HTTP وHTTPS","المنافذ","TCP وUDP","الجدار الناري","مراقبة الشبكة"],
+ ["مبادئ الأمن","السرية والسلامة","كلمات المرور","المصادقة الثنائية","التصيد","تحديث النظام","النسخ الاحتياطي","التشفير","الخصوصية","سجلات النظام","الاستجابة للحوادث"],
+ ["مقدمة Termux","إعداد البيئة","إدارة الحزم","المجلدات","ملفات النصوص","Python في Termux","Git","المحررات","أدوات الشبكة","البرمجة النصية","المشاريع المحلية"],
+ ["أخلاقيات الاختبار","نطاق الاختبار","المختبر المحلي","جمع المعلومات المصرح","توثيق الأصول","تحليل المخاطر","مراجعة الإعدادات","اختبار كلمات المرور نظرياً","التقارير الأمنية","المعالجة","إعادة التحقق"]
+];
+
+const details={
+ "مقدمة Linux":["Linux نظام تشغيل مفتوح المصدر، وتوجد له توزيعات متعددة مثل Ubuntu وDebian.","uname -a\nwhoami","ما هو Linux؟",["نظام تشغيل","متصفح","لغة برمجة"],0],
+ "أوامر الطرفية":["الطرفية تسمح بكتابة أوامر نصية لتنفيذ مهام على النظام.","pwd\nls\nwhoami","ما الأمر الذي يعرض المسار الحالي؟",["pwd","ls","clear"],0],
+ "إدارة الملفات":["يمكن إنشاء الملفات ونسخها ونقلها باستعمال أوامر مخصصة.","touch notes.txt\ncp notes.txt copy.txt\nls","ما الأمر الذي ينسخ ملفاً؟",["cp","pwd","cd"],0],
+ "المجلدات":["المجلدات تنظم الملفات. استعمل mkdir لإنشاء مجلد وcd للدخول إليه.","mkdir lab\ncd lab\npwd","ما الأمر الذي ينشئ مجلداً؟",["mkdir","cat","whoami"],0],
+ "مقدمة Python":["Python لغة برمجة واضحة وسهلة التعلم، وتستعمل في مجالات كثيرة.","print('Hello CyberLab')","ما نوع Python؟",["لغة برمجة","نظام تشغيل","محرك بحث"],0],
+ "المتغيرات":["المتغير اسم يخزن قيمة يمكن استعمالها لاحقاً في البرنامج.","name = 'Student'\nage = 15\nprint(name)","ما وظيفة المتغير؟",["تخزين قيمة","حذف ملف","تشغيل الشبكة"],0],
+ "أنواع البيانات":["تتضمن الأنواع الشائعة int للأعداد الصحيحة وstr للنصوص وbool للقيم المنطقية.","age = 15\nname = 'Ali'\nactive = True\nprint(type(age))","ما نوع النص في Python؟",["str","int","bool"],0],
+ "الشروط":["تسمح if باتخاذ قرار حسب نتيجة شرط معين، ويمكن استعمال else للحالة الأخرى.","age = 18\nif age >= 18:\n    print('Adult')\nelse:\n    print('Minor')","ما الكلمة التي تبدأ الشرط؟",["if","for","def"],0],
+ "الحلقات":["تكرر الحلقة for مجموعة أوامر على عناصر أو أرقام محددة.","for n in range(3):\n    print(n)","ما الكلمة المستخدمة للحلقة؟",["if","for","return"],1],
+ "الدوال":["الدالة مجموعة أوامر لها اسم، وتساعد على إعادة استعمال الكود.","def greet():\n    print('Hello')\ngreet()","كيف نعرف دالة؟",["def","if","while"],0],
+ "عناوين IP":["عنوان IP يساعد على تحديد واجهة جهاز داخل الشبكة والتواصل معها.","192.168.1.10","أي مثال يمثل عنوان IPv4؟",["192.168.1.10","example.com","index.html"],0],
+ "DNS":["DNS يحول أسماء النطاقات إلى عناوين IP ليستطيع الجهاز الوصول إلى الخدمات.","nslookup example.com","ما وظيفة DNS؟",["تحويل أسماء النطاقات","حذف الملفات","تغيير الصور"],0],
+ "HTTP وHTTPS":["HTTPS يستعمل TLS لتشفير الاتصال بين المتصفح والموقع أثناء انتقال البيانات.","https://example.com","ما الذي يضيفه HTTPS؟",["تشفير الاتصال","زيادة مساحة الهاتف","إنشاء مجلد"],0],
+ "كلمات المرور":["استخدم كلمة مرور طويلة وفريدة لكل حساب، وفعل المصادقة الثنائية.","نصائح:\n- كلمة مرور فريدة\n- تفعيل 2FA\n- عدم مشاركة كلمة المرور","ما الممارسة الأفضل؟",["إعادة استعمال كلمة واحدة","تفعيل 2FA","مشاركة كلمة المرور"],1],
+ "التصيد":["التصيد محاولة لخداع المستخدم ودفعه إلى مشاركة معلوماته أو فتح روابط مشبوهة.","تحقق من اسم النطاق والمرسل قبل فتح الرابط.","ماذا تفعل مع رابط مشبوه؟",["تفتحه فوراً","تتحقق منه ولا تفتحه","ترسله للجميع"],1],
+ "مقدمة Termux":["Termux يوفر بيئة طرفية على Android لتعلم أوامر Linux وتشغيل Python.","pkg update\npwd\nls","ما وظيفة Termux؟",["بيئة أوامر على Android","تطبيق كاميرا","نظام ملاحة"],0],
+ "أخلاقيات الاختبار":["يجب إجراء الاختبارات الأمنية فقط على أجهزتك أو ضمن نطاق مصرح به.","اكتب نطاق المختبر وأهداف الاختبار قبل البدء.","أين يجوز إجراء اختبار أمني؟",["أي شبكة","مختبر مصرح به","أجهزة الغرباء"],1]
+};
+
+const courses=names.map((item,index)=>({
+ name:item[0],desc:item[1],
+ lessons:Array.from({length:110},(_,i)=>{
+  const topic=topics[index][i%topics[index].length];
+  const custom=details[topic];
+  if(custom){
+   return {title:topic,desc:"درس "+(i+1)+" من "+item[0],explanation:custom[0],example:custom[1],q:custom[2],opts:custom[3],answer:custom[4]};
+  }
+  const descriptions=[
+   "تعرف على المفهوم وأهميته في المجال.",
+   "افهم طريقة استعمال هذه التقنية ومتى تكون مفيدة.",
+   "راجع الإعدادات والممارسات الجيدة المرتبطة بهذا الموضوع.",
+   "تعلم كيف توثق النتائج وتتحقق من صحتها."
+  ];
+  return {
+   title:topic+" — الدرس "+(i+1),
+   desc:"درس تدريجي في "+item[0],
+   explanation:topic+" من المواضيع المهمة في "+item[0]+". "+descriptions[i%descriptions.length]+" ابدأ بفهم المفاهيم الأساسية، ثم طبق ما تعلمته على جهازك أو في مختبر تدريبي تملكه أو لديك إذن باستعماله.",
+   example:"# "+topic+"\n# اقرأ الشرح ثم دوّن ملاحظاتك\n# طبّق فقط في بيئة آمنة ومصرح بها",
+   q:"ما أفضل طريقة لتعلم "+topic+"؟",
+   opts:["فهم المفاهيم والتطبيق الآمن","تجربة أشياء دون إذن","تجاهل التوثيق"],
+   answer:0
+  };
+ })
+}));
+
+let currentCourse=0,currentLesson=0,answered=false;
+let done=JSON.parse(localStorage.getItem("cyberlab_v11_done")||"[]");
+const total=courses.reduce((n,c)=>n+c.lessons.length,0);
+
+function section(id){
+ ["homePage","coursePage","lessonPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+function key(c,l){return c+"-"+l}
+function refresh(){
+ document.getElementById("total").textContent=total;
+ document.getElementById("done").textContent=done.length;
+ let p=Math.round(done.length/total*100);
+ document.getElementById("percent").textContent=p+"%";
+ document.getElementById("bar").style.width=p+"%";
+}
+function home(){
+ section("homePage");
+ renderSections();
+ refresh();
+}
+function renderSections(){
+ const root=document.getElementById("sections");
+ root.innerHTML="";
+ courses.forEach((c,i)=>{
+  let count=c.lessons.filter((x,j)=>done.includes(key(i,j))).length;
+  let el=document.createElement("div");
+  el.className="card";
+  el.innerHTML="<span class='tag'>SECTION 0"+(i+1)+"</span><h3>"+c.name+"</h3><p>"+c.desc+"</p><strong>"+count+" / 110 درس مكتمل</strong>";
+  el.onclick=()=>openCourse(i);
+  root.appendChild(el);
+ });
+}
+function openCourse(i){
+ currentCourse=i;
+ let c=courses[i];
+ document.getElementById("courseTag").textContent="SECTION 0"+(i+1);
+ document.getElementById("courseName").textContent=c.name;
+ document.getElementById("courseDesc").textContent=c.desc;
+ let list=document.getElementById("lessons");
+ list.innerHTML="";
+ c.lessons.forEach((l,j)=>{
+  let isDone=done.includes(key(i,j));
+  let el=document.createElement("div");
+  el.className="lesson";
+  let info=document.createElement("div");
+  let title=document.createElement("strong");
+  title.textContent=(j+1)+". "+l.title;
+  let small=document.createElement("small");
+  small.textContent=l.desc;
+  info.append(title,document.createElement("br"),small);
+  let status=document.createElement("span");
+  status.textContent=isDone?"✓ مكتمل":"ابدأ ←";
+  if(isDone)status.style.color="var(--green)";
+  el.append(info,status);
+  el.onclick=()=>openLesson(j);
+  list.appendChild(el);
+ });
+ let count=c.lessons.filter((x,j)=>done.includes(key(i,j))).length;
+ document.getElementById("courseBar").style.width=(count/110*100)+"%";
+ document.getElementById("courseProgress").textContent=count+" من 110 دروس مكتملة";
+ section("coursePage");
+}
+function openLesson(i){
+ currentLesson=i;
+ answered=false;
+ let l=courses[currentCourse].lessons[i];
+ document.getElementById("lessonTag").textContent="الدرس "+(i+1)+" من 110";
+ document.getElementById("lessonName").textContent=l.title;
+ document.getElementById("lessonDesc").textContent=l.desc;
+ document.getElementById("explanation").textContent=l.explanation;
+ document.getElementById("example").textContent=l.example;
+ document.getElementById("question").textContent=l.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("finish").disabled=true;
+ let answers=document.getElementById("answers");
+ answers.innerHTML="";
+ l.opts.forEach((opt,j)=>{
+  let b=document.createElement("button");
+  b.className="option";
+  b.textContent=opt;
+  b.onclick=()=>check(j);
+  answers.appendChild(b);
+ });
+ section("lessonPage");
+}
+function check(choice){
+ if(answered)return;
+ answered=true;
+ let l=courses[currentCourse].lessons[currentLesson];
+ let buttons=document.querySelectorAll(".option");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===l.answer)b.style.borderColor="var(--green)";
+ });
+ let feedback=document.getElementById("feedback");
+ if(choice===l.answer){
+  feedback.textContent="إجابة صحيحة! أحسنت.";
+  feedback.style.color="var(--green)";
+  document.getElementById("finish").disabled=false;
+ }else{
+  feedback.textContent="إجابة غير صحيحة. راجع الشرح ثم أعد المحاولة.";
+  feedback.style.color="#ff8b8b";
+  answered=false;
+  buttons.forEach(b=>b.disabled=false);
+ }
+}
+function finishLesson(){
+ let k=key(currentCourse,currentLesson);
+ if(!done.includes(k)){
+  done.push(k);
+  localStorage.setItem("cyberlab_v11_done",JSON.stringify(done));
+ }
+ refresh();
+ openCourse(currentCourse);
+}
+function backCourse(){openCourse(currentCourse)}
+home();
+</script>
+</body>
+</html>
+
